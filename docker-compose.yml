@@ -1,0 +1,43 @@
+services:
+  web:
+    image: nginx:alpine
+    container_name: yii2-web
+    ports:
+      - "8000:80"
+    volumes:
+      - ./app:/app
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+    depends_on:
+      - php
+
+  php:
+    image: yiisoftware/yii2-php:8.4-fpm
+    container_name: yii2-php
+    volumes:
+      - ./app:/app
+    environment:
+      DB_HOST: db
+      DB_NAME: yii2basic
+      DB_USER: root
+      DB_PASS: root
+    entrypoint: >
+      sh -c "
+        mkdir -p /app/web/uploads &&
+        chmod 777 /app/web/uploads &&
+        docker-php-entrypoint php-fpm
+      "
+
+  db:
+    image: mysql:8.0
+    container_name: yii2-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: yii2basic
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+
+volumes:
+  db_data:
